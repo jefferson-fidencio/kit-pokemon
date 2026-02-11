@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FF0000">
+    <title>Kit Pokémon - Montador</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .debug-panel {
+            background: #000;
+            color: #0f0;
+            padding: 10px;
+            font-size: 11px;
+            font-family: monospace;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        /* Tela de permissão inicial */
+        .permission-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .permission-screen h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .permission-screen p {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .btn-permission {
+            width: 100%;
+            padding: 20px;
+            font-size: 20px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 10px;
+            transition: transform 0.2s;
+        }
+
+        .btn-permission:active {
+            transform: scale(0.95);
+        }
+
+        .btn-skip {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            background: #999;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .status.sucesso {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .status.erro {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-play {
+            width: 100%;
+            padding: 20px;
+            font-size: 24px;
+            background: #FF0000;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn-play:active {
+            transform: scale(0.95);
+        }
+
+        .btn-play:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .contadores {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .contador {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .tipo {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .numero {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .progresso {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .barra {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .input-area {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .camera-container {
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+        }
+
+        #video {
+            width: 100%;
+            display: block;
+        }
+
+        .camera-hint {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .btn-capturar, .btn-fechar {
+            width: 48%;
+            padding: 15px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px 1%;
+        }
+
+        .btn-capturar {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-fechar {
+            background: #f44336;
+            color: white;
+        }
+
+        .ocr-status {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2196F3;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .separador {
+            text-align: center;
+            color: #999;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        #inputCarta {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        #selectTipo {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-adicionar {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            display: none;
+        }
+
+        .feedback.ok {
+            background: #4CAF50;
+            color: white;
+            display: block;
+        }
+
+        .feedback.erro {
+            background: #f44336;
+            color: white;
+            display: block;
+        }
+
+        .lista-cartas {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .carta-item {
+            padding: 8px;
+            background: white;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .carta-tipo {
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- PAINEL DE DEBUG -->
+    <div class="debug-panel" id="debugPanel">
+        <strong>DEBUG:</strong><br>
+        <div id="debugLog">Iniciando...</div>
+    </div>
+    
+    <div class="container">
+        <!-- TELA DE PERMISSÃO -->
+        <div id="permissionScreen" class="permission-screen">
+            <h1>🎴 Montador de Kit Pokémon</h1>
+            <h2>📷 Acesso à Câmera</h2>
+            <p>Este app usa a câmera para escanear automaticamente as cartas Pokémon.<br><br>Clique no botão abaixo e <strong>permita o acesso</strong> quando o navegador solicitar.</p>
+            <button id="btnPermitir" class="btn-permission">📷 PERMITIR ACESSO À CÂMERA</button>
+            <button id="btnPular" class="btn-skip">Pular (usar digitação manual)</button>
+        </div>
+
+        <!-- TELA PRINCIPAL -->
+        <div id="mainScreen" class="hidden">
+            <h1>🎴 Montador de Kit Pokémon</h1>
+            
+            <div class="status" id="status">Pronto para iniciar</div>
+            
+            <button id="btnPlay" class="btn-play">▶️ PLAY</button>
+            
+            <div class="contadores">
+                <div class="contador">
+                    <div class="tipo">Comuns</div>
+                    <div class="numero" id="contComum">0/90</div>
+                </div>
+                <div class="contador">
+                    <div class="tipo">Treinadores</div>
+                    <div class="numero" id="contTreinador">0/3</div>
+                </div>
+                <div class="contador">
+                    <div class="tipo">Energias</div>
+                    <div class="numero" id="contEnergia">0/2</div>
+                </div>
+                <div class="contador">
+                    <div class="tipo">Holos</div>
+                    <div class="numero" id="contHolo">0/5</div>
+                </div>
+            </div>
+            
+            <div class="progresso">
+                <div class="barra" id="barraProgresso"></div>
+            </div>
+            
+            <div class="input-area" id="inputArea" style="display:none;">
+                <div class="camera-container" id="cameraContainer">
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas" style="display:none;"></canvas>
+                    <div class="camera-hint">📷 Posicione o nome da carta e clique Capturar</div>
+                </div>
+                
+                <button id="btnCapturar" class="btn-capturar">✓ CAPTURAR CARTA</button>
+                <button id="btnFecharCamera" class="btn-fechar">✕ Fechar Câmera</button>
+                
+                <div class="ocr-status" id="ocrStatus" style="display:none;">
+                    <div class="spinner"></div>
+                    <span>Lendo carta...</span>
+                </div>
+                
+                <div class="separador">OU DIGITE MANUALMENTE</div>
+                
+                <input type="text" id="inputCarta" placeholder="Digite o nome da carta" autocomplete="off">
+                <select id="selectTipo">
+                    <option value="comum">Comum</option>
+                    <option value="treinador">Treinador</option>
+                    <option value="energia">Energia</option>
+                    <option value="holo">Holo/Brilhante</option>
+                </select>
+                <button id="btnAdicionar" class="btn-adicionar">✓ Adicionar Manual</button>
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="lista-cartas" id="listaCartas"></div>
+        </div>
+    </div>
+    
+    <script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
+    
+    <script>
+        // Sistema de debug
+        const debugLog = document.getElementById('debugLog');
+        function log(msg) {
+            const agora = new Date().toLocaleTimeString();
+            debugLog.innerHTML += `<br>[${agora}] ${msg}`;
+            debugLog.parentElement.scrollTop = debugLog.parentElement.scrollHeight;
+            console.log(msg);
+        }
+
+        log('App iniciando...');
+
+        // Configuração
+        const LIMITES = { comum: 90, treinador: 3, energia: 2, holo: 5 };
+        let contadores = { comum: 0, treinador: 0, energia: 0, holo: 0 };
+        let cartasLidas = [];
+        let kitAtivo = false;
+        let stream = null;
+        let worker = null;
+        let cameraPermitida = false;
+
+        // Elementos DOM
+        const permissionScreen = document.getElementById('permissionScreen');
+        const mainScreen = document.getElementById('mainScreen');
+        const btnPermitir = document.getElementById('btnPermitir');
+        const btnPular = document.getElementById('btnPular');
+        const btnPlay = document.getElementById('btnPlay');
+        const inputArea = document.getElementById('inputArea');
+        const inputCarta = document.getElementById('inputCarta');
+        const selectTipo = document.getElementById('selectTipo');
+        const btnAdicionar = document.getElementById('btnAdicionar');
+        const btnCapturar = document.getElementById('btnCapturar');
+        const btnFecharCamera = document.getElementById('btnFecharCamera');
+        const cameraContainer = document.getElementById('cameraContainer');
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ocrStatus = document.getElementById('ocrStatus');
+        const feedback = document.getElementById('feedback');
+        const status = document.getElementById('status');
+        const listaCartas = document.getElementById('listaCartas');
+
+        log('DOM carregado');
+
+        // SOLICITAR PERMISSÃO DE CÂMERA
+        btnPermitir.addEventListener('click', async function() {
+            log('Solicitando permissão de câmera...');
+            btnPermitir.textContent = '⏳ Aguarde...';
+            btnPermitir.disabled = true;
+            
+            try {
+                // Solicita acesso à câmera
+                const testStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' } 
+                });
+                
+                // Para o stream de teste
+                testStream.getTracks().forEach(track => track.stop());
+                
+                log('✓ Permissão concedida!');
+                cameraPermitida = true;
+                
+                // Vai para tela principal
+                permissionScreen.classList.add('hidden');
+                mainScreen.classList.remove('hidden');
+                
+            } catch (error) {
+                log('Erro: ' + error.message);
+                
+                if (error.name === 'NotAllowedError') {
+                    alert('❌ Você negou o acesso à câmera.\n\nPara usar o scanner automático, você precisa:\n1. Recarregar a página\n2. Permitir o acesso quando solicitado\n\nOu clique em "Pular" para usar digitação manual.');
+                    btnPermitir.textContent = '📷 TENTAR NOVAMENTE';
+                    btnPermitir.disabled = false;
+                } else {
+                    alert('❌ Erro ao acessar câmera: ' + error.message + '\n\nVocê pode usar digitação manual clicando em "Pular".');
+                    // Permite continuar mesmo sem câmera
+                    permissionScreen.classList.add('hidden');
+                    mainScreen.classList.remove('hidden');
+                }
+            }
+        });
+
+        // PULAR PERMISSÃO (só digitação manual)
+        btnPular.addEventListener('click', function() {
+            log('Usuário pulou permissão de câmera');
+            cameraPermitida = false;
+            permissionScreen.classList.add('hidden');
+            mainScreen.classList.remove('hidden');
+        });
+
+        // Inicializar OCR
+        async function inicializarOCR() {
+            if (!worker) {
+                log('Inicializando OCR...');
+                try {
+                    worker = await Tesseract.createWorker('eng', 1);
+                    log('OCR pronto');
+                } catch (error) {
+                    log('Erro OCR: ' + error.message);
+                }
+            }
+        }
+
+        function falar(texto) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(texto);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.1;
+                speechSynthesis.cancel();
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function vibrar(padrao = [200]) {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(padrao);
+            }
+        }
+
+        function atualizarContadores() {
+            document.getElementById('contComum').textContent = `${contadores.comum}/90`;
+            document.getElementById('contTreinador').textContent = `${contadores.treinador}/3`;
+            document.getElementById('contEnergia').textContent = `${contadores.energia}/2`;
+            document.getElementById('contHolo').textContent = `${contadores.holo}/5`;
+            
+            const total = contadores.comum + contadores.treinador + contadores.energia + contadores.holo;
+            const progresso = (total / 100) * 100;
+            document.getElementById('barraProgresso').style.width = `${progresso}%`;
+            document.getElementById('barraProgresso').textContent = `${total}/100`;
+        }
+
+        // Abrir câmera
+        async function abrirCamera() {
+            if (!cameraPermitida) {
+                log('Câmera não permitida, pulando...');
+                cameraContainer.style.display = 'none';
+                return false;
+            }
+            
+            log('Abrindo câmera...');
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    } 
+                });
+                video.srcObject = stream;
+                cameraContainer.style.display = 'block';
+                log('Câmera aberta');
+                falar('Câmera pronta. Posicione a carta.');
+                return true;
+            } catch (error) {
+                log('Erro câmera: ' + error.message);
+                cameraContainer.style.display = 'none';
+                return false;
+            }
+        }
+
+        // Fechar câmera
+        function fecharCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            cameraContainer.style.display = 'none';
+            log('Câmera fechada');
+        }
+
+        // Reset kit
+        async function resetarKit() {
+            log('>>> RESETAR KIT <<<');
+            
+            contadores = { comum: 0, treinador: 0, energia: 0, holo: 0 };
+            cartasLidas = [];
+            kitAtivo = true;
+            
+            inputArea.style.display = 'block';
+            btnPlay.disabled = true;
+            btnPlay.textContent = '⏸️ Kit em andamento';
+            status.textContent = 'Escaneie ou digite as cartas!';
+            status.className = 'status';
+            feedback.style.display = 'none';
+            listaCartas.innerHTML = '';
+            
+            atualizarContadores();
+            falar('Kit iniciado!');
+            
+            // Tenta abrir câmera se permitida
+            const cameraOk = await abrirCamera();
+            if (!cameraOk) {
+                status.textContent = 'Digite as cartas manualmente';
+                inputCarta.focus();
+            }
+            
+            log('Kit pronto!');
+        }
+
+        // Capturar e processar OCR
+        async function capturarEProcessar() {
+            log('Capturando...');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            ocrStatus.style.display = 'block';
+            btnCapturar.disabled = true;
+            
+            try {
+                await inicializarOCR();
+                log('Processando OCR...');
+                
+                const { data: { text } } = await worker.recognize(canvas);
+                log('Texto: ' + text.substring(0, 50));
+                
+                ocrStatus.style.display = 'none';
+                btnCapturar.disabled = false;
+                
+                const nomeCarta = limparTextoOCR(text);
+                const tipo = detectarTipo(nomeCarta);
+                
+                if (nomeCarta && nomeCarta.length >= 3) {
+                    inputCarta.value = nomeCarta;
+                    selectTipo.value = tipo;
+                    falar('Carta: ' + nomeCarta);
+                    processarCarta();
+                } else {
+                    mostrarFeedback('❌ Não consegui ler. Tente novamente.', 'erro');
+                    falar('Não consegui ler');
+                }
+            } catch (error) {
+                log('Erro OCR: ' + error.message);
+                ocrStatus.style.display = 'none';
+                btnCapturar.disabled = false;
+                mostrarFeedback('❌ Erro no OCR', 'erro');
+            }
+        }
+
+        function limparTextoOCR(texto) {
+            const linhas = texto.split('\n')
+                .map(l => l.trim())
+                .filter(l => l.length > 2);
+            
+            for (let linha of linhas) {
+                linha = linha.replace(/[^\w\s\-]/g, '').trim();
+                if (linha.length >= 3 && linha.length <= 50) {
+                    return linha;
+                }
+            }
+            return '';
+        }
+
+        function detectarTipo(texto) {
+            const t = texto.toLowerCase();
+            if (t.includes('trainer') || t.includes('treinador') || t.includes('supporter')) return 'treinador';
+            if (t.includes('energy') || t.includes('energia')) return 'energia';
+            if (t.includes('holo') || t.includes('gx') || t.includes('ex') || t.includes('v') || t.includes('vmax')) return 'holo';
+            return 'comum';
+        }
+
+        function processarCarta() {
+            const nome = inputCarta.value.trim();
+            const tipo = selectTipo.value;
+            
+            log('Processando: ' + nome);
+            
+            if (!nome || nome.length < 2) {
+                mostrarFeedback('❌ Nome muito curto!', 'erro');
+                return;
+            }
+            
+            if (cartasLidas.some(c => c.nome.toLowerCase() === nome.toLowerCase())) {
+                log('Duplicada!');
+                mostrarFeedback('❌ DUPLICADA!', 'erro');
+                falar('Carta duplicada!');
+                vibrar([100, 50, 100]);
+                inputCarta.value = '';
+                return;
+            }
+            
+            if (contadores[tipo] >= LIMITES[tipo]) {
+                log('Limite!');
+                mostrarFeedback(`❌ Limite ${tipo}!`, 'erro');
+                falar('Limite atingido!');
+                vibrar([100, 50, 100]);
+                return;
+            }
+            
+            contadores[tipo]++;
+            cartasLidas.push({ nome, tipo });
+            
+            log('✓ Adicionada!');
+            mostrarFeedback('✅ OK! Coloque no kit!', 'ok');
+            falar('Coloque no kit!');
+            vibrar([100]);
+            
+            const item = document.createElement('div');
+            item.className = 'carta-item';
+            item.innerHTML = `<span>${nome}</span><span class="carta-tipo">${tipo}</span>`;
+            listaCartas.insertBefore(item, listaCartas.firstChild);
+            
+            inputCarta.value = '';
+            atualizarContadores();
+            
+            const total = contadores.comum + contadores.treinador + contadores.energia + contadores.holo;
+            if (total >= 100 && contadores.comum === 90 && contadores.treinador === 3 && contadores.energia === 2 && contadores.holo === 5) {
+                finalizarKit();
+            } else {
+                setTimeout(() => inputCarta.focus(), 100);
+            }
+        }
+
+        function finalizarKit() {
+            log('🎉 KIT COMPLETO!');
+            
+            fecharCamera();
+            kitAtivo = false;
+            inputArea.style.display = 'none';
+            status.textContent = '🎉 KIT COMPLETO! 100 cartas!';
+            status.className = 'status sucesso';
+            btnPlay.disabled = false;
+            btnPlay.textContent = '▶️ NOVO KIT';
+            
+            falar('Kit completo! Parabéns!');
+            vibrar([200, 100, 200, 100, 400]);
+        }
+
+        function mostrarFeedback(texto, classe) {
+            feedback.textContent = texto;
+            feedback.className = `feedback ${classe}`;
+            setTimeout(() => { feedback.style.display = 'none'; }, 2500);
+        }
+
+        // Event listeners
+        btnPlay.addEventListener('click', resetarKit);
+        btnCapturar.addEventListener('click', capturarEProcessar);
+        btnFecharCamera.addEventListener('click', () => {
+            fecharCamera();
+            inputCarta.focus();
+        });
+        btnAdicionar.addEventListener('click', processarCarta);
+        inputCarta.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processarCarta();
+        });
+
+        log('✓ App pronto!');
+    </script>
+</body>
+</html>
